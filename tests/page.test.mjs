@@ -216,7 +216,8 @@ for (const browserName of browserNames) {
       assert.ok(pixels.length > 2000);
       const different = pixels.filter((value, index) => Math.abs(value - pixels[index % 4]) > 3);
       assert.equal(different.length, 0, "some rows have another color");
-    }, { width: 384, height: 832, deviceScaleFactor: 2.8125 }));
+      // bypassCSP: in WebKit, the test tool adds a style of its own to take the picture.
+    }, { width: 384, height: 832, deviceScaleFactor: 2.8125, bypassCSP: true }));
 
     test("no accessibility problems before, during or after answering", () => withPage(async (page) => {
       const scan = async (moment) => {
