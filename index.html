@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The page may only load its own files. The browser blocks connections to any other server. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Dispatch and time-card savings preview (demo)</title>
+  <meta name="description" content="A demo page for field service companies. See how many hours a tool could save on dispatch and time cards each week, then answer one question. All data is made up.">
+  <!-- A demo with made-up numbers should not appear in search engines. Remove this line for a real page. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2e3437">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dispatch and time-card savings preview (demo)">
+  <meta property="og:description" content="See how many hours a field service company could save each week. All data is made up.">
+  <meta property="og:url" content="https://eshaq95.github.io/field-service-demo/">
+  <meta property="og:image" content="https://eshaq95.github.io/field-service-demo/images/social.png">
+  <meta property="og:image:alt" content="A green road sign that reads: hours saved a week. Dispatch 12, time cards 7, total hours 19. Worth about $33,250 a year.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/savings.js" defer></script>
+  <script src="js/sample-answers.js" defer></script>
+  <script src="js/collector.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="demo-note"><p>Demo page. All data is made up.</p></header>
+
+  <main>
+
+    <!-- 1. Savings preview -->
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="preview-inner">
+
+        <div class="intro">
+          <h1 id="preview-title">How many hours could you save each week?</h1>
+          <p>This page shows the time a tool could save you on dispatch (planning who goes to which job) and time cards (recording hours worked). Set five numbers for your company and read the sign.</p>
+          <noscript><p class="notice">The sliders and the question need JavaScript. The sign shows an example.</p></noscript>
+        </div>
+
+        <div class="sign-column">
+          <div class="sign">
+            <p class="sign-tab" id="sign-title">Hours saved a week</p>
+            <div class="sign-board">
+              <dl class="sign-rows" aria-labelledby="sign-title">
+                <div><dt>Dispatch</dt><dd data-out="dispatchSaved">12</dd></div>
+                <div><dt>Time cards</dt><dd data-out="cardsSaved">7</dd></div>
+                <div class="sign-total"><dt>Total hours</dt><dd data-out="totalSaved">19</dd></div>
+              </dl>
+              <p class="sign-money">Worth about <span data-out="moneySaved">$33,250</span> a year</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- To change a range or a starting number, edit the number box. The slider and the sign follow it when the page loads. -->
+        <div class="controls" role="group" aria-label="Your company">
+          <div class="field" data-field="technicians">
+            <label for="technicians">Technicians</label>
+            <span class="box"><input type="number" id="technicians" inputmode="numeric" min="1" max="100" step="1" value="12" aria-describedby="technicians-error"></span>
+            <input class="slider" type="range" min="1" max="100" value="12" aria-label="Technicians">
+            <p class="error" id="technicians-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="jobsPerDay">
+            <label for="jobsPerDay">Daily jobs per technician</label>
+            <span class="box"><input type="number" id="jobsPerDay" inputmode="numeric" min="1" max="10" step="1" value="4" aria-describedby="jobsPerDay-error"></span>
+            <input class="slider" type="range" min="1" max="10" value="4" aria-label="Daily jobs per technician">
+            <p class="error" id="jobsPerDay-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="minutesPerJob">
+            <label for="minutesPerJob">Minutes to plan one job</label>
+            <span class="box"><input type="number" id="minutesPerJob" inputmode="numeric" min="1" max="15" step="1" value="6" aria-describedby="minutesPerJob-error"></span>
+            <input class="slider" type="range" min="1" max="15" value="6" aria-label="Minutes to plan one job">
+            <p class="error" id="minutesPerJob-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="minutesPerCard">
+            <label for="minutesPerCard">Minutes per daily time card</label>
+            <span class="box"><input type="number" id="minutesPerCard" inputmode="numeric" min="1" max="30" step="1" value="10" aria-describedby="minutesPerCard-error"></span>
+            <input class="slider" type="range" min="1" max="30" value="10" aria-label="Minutes per daily time card">
+            <p class="error" id="minutesPerCard-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="hourlyCost">
+            <label for="hourlyCost">Cost of one hour of work<span class="visually-hidden">, in dollars</span></label>
+            <span class="box"><span class="unit" aria-hidden="true">$</span><input type="number" id="hourlyCost" inputmode="numeric" min="15" max="100" step="1" value="35" aria-describedby="hourlyCost-error"></span>
+            <input class="slider" type="range" min="15" max="100" value="35" aria-label="Cost of one hour of work in dollars">
+            <p class="error" id="hourlyCost-error" hidden></p>
+          </div>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status" id="savings-status"></p>
+    </section>
+
+    <!-- 2. Before and after -->
+    <section class="week" aria-labelledby="week-title">
+      <div class="week-inner">
+        <div class="compare">
+          <h2 id="week-title">Your week now, and with the tool</h2>
+          <h3>Dispatch</h3>
+          <ul class="bars">
+            <li><span class="bar-name">Now</span><span class="bar"><span class="bar-fill bar-now" data-bar="dispatchNow"></span></span><span class="bar-value" data-out="dispatchNow">24 hours</span></li>
+            <li><span class="bar-name">With the tool</span><span class="bar"><span class="bar-fill bar-after" data-bar="dispatchAfter"></span></span><span class="bar-value" data-out="dispatchAfter">12 hours</span></li>
+          </ul>
+          <h3>Time cards</h3>
+          <ul class="bars">
+            <li><span class="bar-name">Now</span><span class="bar"><span class="bar-fill bar-now" data-bar="cardsNow"></span></span><span class="bar-value" data-out="cardsNow">10 hours</span></li>
+            <li><span class="bar-name">With the tool</span><span class="bar"><span class="bar-fill bar-after" data-bar="cardsAfter"></span></span><span class="bar-value" data-out="cardsAfter">3 hours</span></li>
+          </ul>
+        </div>
+
+        <div class="assumptions" role="group" aria-labelledby="assumptions-title">
+          <h2 id="assumptions-title">What we assume</h2>
+          <p>Both numbers are made up for this demo. Change them to match what you expect.</p>
+
+          <div class="field" data-field="dispatchCut">
+            <label for="dispatchCut">Time saved on dispatch<span class="visually-hidden">, in percent</span></label>
+            <span class="box"><input type="number" id="dispatchCut" inputmode="numeric" min="0" max="90" step="1" value="50" aria-describedby="dispatchCut-error"><span class="unit" aria-hidden="true">%</span></span>
+            <input class="slider" type="range" min="0" max="90" value="50" aria-label="Time saved on dispatch in percent">
+            <p class="error" id="dispatchCut-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="cardsCut">
+            <label for="cardsCut">Time saved on time cards<span class="visually-hidden">, in percent</span></label>
+            <span class="box"><input type="number" id="cardsCut" inputmode="numeric" min="0" max="90" step="1" value="70" aria-describedby="cardsCut-error"><span class="unit" aria-hidden="true">%</span></span>
+            <input class="slider" type="range" min="0" max="90" value="70" aria-label="Time saved on time cards in percent">
+            <p class="error" id="cardsCut-error" hidden></p>
+          </div>
+
+          <details class="workings">
+            <summary>Check the math</summary>
+            <dl>
+              <div><dt>Dispatch now</dt><dd data-out="dispatchSum">12 technicians × 4 jobs × 5 days × 6 minutes = 24 hours a week</dd></div>
+              <div><dt>Time cards now</dt><dd data-out="cardsSum">12 technicians × 5 days × 10 minutes = 10 hours a week</dd></div>
+              <div><dt>Saved</dt><dd data-out="savedSum">50% of 24 hours is 12. 70% of 10 hours is 7. Together: 19 hours a week</dd></div>
+              <div><dt>Worth</dt><dd data-out="moneySum">19 hours × $35 × 50 weeks = $33,250 a year</dd></div>
+            </dl>
+            <p>Hours are rounded.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Question and tally -->
+    <div class="feedback">
+      <div class="feedback-inner">
+
+        <!-- To change the question or the choices, edit the text here. The tally copies the choices. -->
+        <section class="sheet needs-js" aria-labelledby="question-title">
+          <form id="question" novalidate>
+            <fieldset aria-describedby="choice-error">
+              <legend><h2 id="question-title">Which task would you want help with first?</h2></legend>
+              <p class="error" id="choice-error" hidden></p>
+              <label class="choice"><input type="radio" name="choice" value="dispatch"><span>Planning who goes where</span></label>
+              <label class="choice"><input type="radio" name="choice" value="cards"><span>Filling in time cards</span></label>
+              <label class="choice"><input type="radio" name="choice" value="both"><span>Both equally</span></label>
+              <label class="choice"><input type="radio" name="choice" value="other"><span>Something else</span></label>
+              <div class="other" id="other-field" hidden>
+                <label for="other">What would you want help with?</label>
+                <input type="text" id="other" autocomplete="off" aria-describedby="other-hint other-error">
+                <p class="hint" id="other-hint">Up to 80 characters. Leave out names and contact details.</p>
+                <p class="error" id="other-error" hidden></p>
+              </div>
+              <label class="choice"><input type="radio" name="choice" value="none"><span>None, our way works fine</span></label>
+            </fieldset>
+            <button class="button" type="submit" id="send">Send answer</button>
+            <p class="error" id="send-error" role="alert" hidden></p>
+            <p class="hint">Your answer stays in this browser. Nothing is sent over the internet.</p>
+          </form>
+
+          <div class="sent" id="sent" hidden>
+            <h2 id="sent-title" tabindex="-1">Answer sent</h2>
+            <p>Your answer: <span id="sent-choice"></span></p>
+            <p class="sent-link"><a href="#tally">See the answers so far</a></p>
+            <button class="button button-quiet" type="button" id="again">Send another answer</button>
+          </div>
+        </section>
+
+        <section class="tally needs-js" id="tally" aria-labelledby="tally-title" tabindex="-1">
+          <h2 id="tally-title">Answers so far</h2>
+          <p id="tally-total"></p>
+          <ul class="tally-rows" id="tally-rows"></ul>
+          <div id="written" hidden>
+            <h3>Written answers</h3>
+            <ul class="written-rows" id="written-rows"></ul>
+          </div>
+          <button class="button button-quiet" type="button" id="remove" hidden>Remove my answers</button>
+          <p class="visually-hidden" role="status" id="tally-status"></p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>This is a demo. It does not show a real company, product or result.</p>
+  </footer>
+</body>
+</html>

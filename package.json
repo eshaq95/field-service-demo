@@ -1,0 +1,13 @@
+{
+  "name": "field-service-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo page: a dispatch and time-card savings preview with a one-question feedback form and a tally",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  }
+}
