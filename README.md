@@ -17,6 +17,10 @@ All data on the page is made up.
 - **Question.** One multiple-choice question. The form checks the answer before it is sent.
 - **Tally.** A count of every answer. It updates straight away.
 
+![The savings preview, the question and the tally on a phone](images/phone.png)
+
+[See the whole page in one picture](images/computer.png)
+
 ## What is tested
 
 | Requirement | How it is tested |
