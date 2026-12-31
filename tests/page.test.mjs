@@ -201,6 +201,23 @@ for (const browserName of browserNames) {
       }
     }, { width: 375, height: 667 }));
 
+    test("no thin line around the sign on phones with an uneven pixel density", () => withPage(async (page) => {
+      // Reads one column of pixels, from 40px above the sign to 40px below it, in the page's empty left margin.
+      await page.evaluate(() => document.fonts.ready);
+      const sign = await page.locator(".sign").boundingBox();
+      const picture = await page.screenshot();
+      const pixels = await page.evaluate(async ({ bytes, top, height }) => {
+        const image = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+        const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+        context.drawImage(image, 0, 0);
+        const scale = image.width / window.innerWidth;
+        return [...context.getImageData(Math.round(4 * scale), Math.round(top * scale), 1, Math.round(height * scale)).data];
+      }, { bytes: [...picture], top: sign.y - 40, height: sign.height + 80 });
+      assert.ok(pixels.length > 2000);
+      const different = pixels.filter((value, index) => Math.abs(value - pixels[index % 4]) > 3);
+      assert.equal(different.length, 0, "some rows have another color");
+    }, { width: 384, height: 832, deviceScaleFactor: 2.8125 }));
+
     test("no accessibility problems before, during or after answering", () => withPage(async (page) => {
       const scan = async (moment) => {
         const { violations } = await page.evaluate((source) => {
